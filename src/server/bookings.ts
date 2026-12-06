@@ -1,4 +1,4 @@
-import { and, eq, gt, lt, or } from "drizzle-orm";
+import { and, eq, gt, inArray, lt } from "drizzle-orm";
 
 import { db } from "@/db";
 import { bookings, clubs, courts, pricingRules } from "@/db/schema";
@@ -49,10 +49,7 @@ export async function createBooking(input: CreateBookingInput): Promise<CreateBo
         eq(bookings.courtId, court.id),
         lt(bookings.startsAt, endsAt),
         gt(bookings.endsAt, startsAt),
-        or(
-          eq(bookings.status, "confirmed"),
-          and(eq(bookings.status, "pending"), gt(bookings.holdExpiresAt, now)),
-        ),
+        inArray(bookings.status, ["pending", "confirmed"]),
       ),
     )
     .limit(1);

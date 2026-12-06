@@ -143,7 +143,6 @@ export async function getCourtWeek(
         startsAt: bookings.startsAt,
         endsAt: bookings.endsAt,
         status: bookings.status,
-        holdExpiresAt: bookings.holdExpiresAt,
         playerName: users.name,
       })
       .from(bookings)
@@ -171,20 +170,13 @@ export async function getCourtWeek(
   ]);
 
   const now = new Date();
-  const blocking = weekBookings.filter(
-    (booking) =>
-      booking.status === "confirmed" ||
-      (booking.status === "pending" &&
-        booking.holdExpiresAt !== null &&
-        booking.holdExpiresAt > now),
-  );
 
   const week = buildWeekSlots({
     weekStart,
     timezone: court.timezone,
     slotMinutes: court.slotMinutes,
     openingHours: hours,
-    bookings: blocking,
+    bookings: weekBookings,
   });
 
   const cells: Record<string, WeekCell> = {};
